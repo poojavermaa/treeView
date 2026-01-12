@@ -45,7 +45,7 @@ export const TreeNode: React.FC<TreeNodeProps> = ({
     const inputRef = useRef<HTMLInputElement>(null);
     const addInputRef = useRef<HTMLInputElement>(null);
 
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: node.id });
+    const { attributes, listeners, setNodeRef, transition, isDragging } = useSortable({ id: node.id });
 
     // For tree structures, we disable transforms to prevent UI shake
     // The DragOverlay handles the visual feedback
@@ -110,9 +110,8 @@ export const TreeNode: React.FC<TreeNodeProps> = ({
     return (
         <div ref={setNodeRef} style={style}>
             <div
-                className={`flex items-center gap-2 py-2 px-3 rounded-lg transition-all group ${
-                    isOver ? "bg-blue-50 border-2 border-blue-400 shadow-sm" : "hover:bg-gray-50 border-2 border-transparent"
-                }`}
+                className={`flex items-center gap-2 py-2 px-3 rounded-lg transition-all group ${isOver ? "bg-blue-50 border-2 border-blue-400 shadow-sm" : "hover:bg-gray-50 border-2 border-transparent"
+                    }`}
                 style={{ marginLeft: `${depth * 24}px` }}
             >
                 <button
