@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { ChevronRight, ChevronDown, Plus, Edit2, Trash2, Loader2, GripVertical } from "lucide-react";
 import type { TreeNode as TreeNodeType } from "../types/tree";
 
@@ -13,6 +12,8 @@ interface TreeNodeProps {
     onLoadChildren: (nodeId: string) => void;
     isLoading: boolean;
     depth: number;
+    isOver?: boolean;
+    overId?: string | null;
 }
 
 const getNodeColor = (depth: number): string => {
@@ -24,7 +25,18 @@ const getDepthLevel = (depth: number): string => {
     return String.fromCharCode(65 + depth); // 65 is 'A' in ASCII
 };
 
-export const TreeNode: React.FC<TreeNodeProps> = ({ node, onToggle, onAdd, onEdit, onDelete, onLoadChildren, isLoading, depth }) => {
+export const TreeNode: React.FC<TreeNodeProps> = ({
+    node,
+    onToggle,
+    onAdd,
+    onEdit,
+    onDelete,
+    onLoadChildren,
+    isLoading,
+    depth,
+    isOver = false,
+    overId = null,
+}) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editValue, setEditValue] = useState(node.name);
     const [isAddingChild, setIsAddingChild] = useState(false);
@@ -35,10 +47,15 @@ export const TreeNode: React.FC<TreeNodeProps> = ({ node, onToggle, onAdd, onEdi
 
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: node.id });
 
+    // For tree structures, we disable transforms to prevent UI shake
+    // The DragOverlay handles the visual feedback
     const style = {
-        transform: CSS.Transform.toString(transform),
         transition,
-        opacity: isDragging ? 0.5 : 1,
+        opacity: isDragging ? 0 : 1,
+        height: isDragging ? 0 : undefined,
+        overflow: isDragging ? ("hidden" as const) : undefined,
+        padding: isDragging ? 0 : undefined,
+        margin: isDragging ? 0 : undefined,
     };
 
     useEffect(() => {
@@ -93,15 +110,17 @@ export const TreeNode: React.FC<TreeNodeProps> = ({ node, onToggle, onAdd, onEdi
     return (
         <div ref={setNodeRef} style={style}>
             <div
-                className={`flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-gray-50 transition-colors group ${isDragging ? "shadow-lg" : ""}`}
+                className={`flex items-center gap-2 py-2 px-3 rounded-lg transition-all group ${
+                    isOver ? "bg-blue-50 border-2 border-blue-400 shadow-sm" : "hover:bg-gray-50 border-2 border-transparent"
+                }`}
                 style={{ marginLeft: `${depth * 24}px` }}
             >
                 <button
                     {...attributes}
                     {...listeners}
-                    className='cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity'
+                    className='cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 transition-colors'
                 >
-                    <GripVertical className='w-4 h-4 text-gray-400' />
+                    <GripVertical className='w-4 h-4' />
                 </button>
 
                 {hasChildren ? (
@@ -244,6 +263,8 @@ export const TreeNode: React.FC<TreeNodeProps> = ({ node, onToggle, onAdd, onEdi
                             onLoadChildren={onLoadChildren}
                             isLoading={false}
                             depth={depth + 1}
+                            isOver={overId === child.id}
+                            overId={overId}
                         />
                     ))}
                 </div>
